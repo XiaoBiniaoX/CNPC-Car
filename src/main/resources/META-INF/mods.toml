@@ -1,0 +1,70 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+
+license="GPL-3.0-only"
+
+[[mods]]
+modId="cnpccar"
+version="1.0.0"
+displayName="CNPC Car"
+displayURL="https://space.bilibili.com/353609880"
+authors="XiaoBiniaoX"
+description='''CustomNPCs 载具控制、乘员管理与载具战斗扩展。'''
+
+# 基础依赖
+[[dependencies.cnpccar]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+# CustomNPCs 依赖
+[[dependencies.cnpccar]]
+    modId="customnpcs"
+    mandatory=true
+    versionRange="[1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="cnpcplus"
+    mandatory=true
+    versionRange="[4.1.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="npcpathfindinglegacy"
+    mandatory=true
+    versionRange="[2.0.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="cnpcgun"
+    mandatory=true
+    versionRange="[1.2.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="superbwarfare"
+    mandatory=false
+    versionRange="[0.8.9.2,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.cnpccar]]
+    modId="ywzj_vehicle"
+    mandatory=false
+    versionRange="[0.6.2.1,)"
+    ordering="AFTER"
+    side="BOTH"

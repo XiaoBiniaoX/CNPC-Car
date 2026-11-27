@@ -1,0 +1,130 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+    id 'eclipse'
+    id 'maven-publish'
+}
+
+version = mod_version
+group = 'bin.cnpccar'
+archivesBaseName = 'cnpccar'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.debug.export', 'true'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                cnpccar {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                cnpccar {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        data {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            args '--mod', 'cnpccar', '--all', '--output', file('src/generated/resources/')
+            mods {
+                cnpccar {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    // Retain the user's template on disk; never ship its foreign namespace or mixins.
+    exclude 'assets/cnpcplus/**', 'mixins.cnpcplus.json', 'icons.png'
+}
+
+// ForgeGradle module coordinates cannot contain the source jars' spaces/brackets.
+// Keep the originals read-only; stage byte-identical build inputs inside Car's Temp.
+copy {
+    from '../../CNPC-Gun/1.20.1Forge/build/libs/CNPC-Gun for 1.20.1 V1.2.0.jar'
+    into 'Temp/dependencies'
+    rename { 'cnpcgun-1.2.0.jar' }
+}
+copy {
+    from '../重要开源库/1.20.1可以作为可选依赖的mods/卓越前线/[卓越前线] superbwarfare-0.8.9.2-mc1.20.1-65d985a64-all.jar'
+    into 'Temp/dependencies'
+    rename { 'superbwarfare-0.8.9.2.jar' }
+}
+
+repositories {
+    mavenCentral()
+    flatDir {
+        dirs 'Temp/dependencies', 'libs', '../../CNPC-Gun/1.20.1Forge/build/libs', '../../CNPCplus-Fix/1.20.1Forge/build/libs',
+            '../../CNPCpathfinding/1.20.1Forge/build/libs', '../../CNPC-Gun/1.20.1Forge/libs',
+            '../重要开源库/1.20.1可以作为可选依赖的mods/卓越前线', '../重要开源库/1.20.1可以作为可选依赖的mods/永无止境',
+            '../重要开源库/1.20.1可以作为可选依赖的mods/永无止境/[反编译]ywzj_vehicle-1.20.1-0.6.2.1/META-INF/jarjar'
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.6'
+    implementation fg.deobf(group: 'local', name: 'CustomNPCs-1.20.1-GBPort-Unofficial-1.20.1.20260711', version: '20260711', ext: 'jar')
+    implementation fg.deobf(group: 'local', name: 'cnpcgun', version: '1.2.0', ext: 'jar')
+    implementation fg.deobf(group: 'local', name: 'cnpcplus-4.1.0-1.20.1Forge', version: '4.1.0', ext: 'jar')
+    implementation fg.deobf(group: 'local', name: 'npcpathfindinglegacy-2.0.0', version: '2.0.0', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'superbwarfare', version: '0.8.9.2', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'ywzj_vehicle-1.20.1-0.6.2.1', version: '0.6.2.1', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'kotlinforforge-4.12.0-all', version: '4.12.0', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'geckolib-forge-1.20.1-4.8.4', version: '4.8.4', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'player-animation-lib-1.0.2', version: '1.0.2', ext: 'jar')
+    compileOnly fg.deobf(group: 'local', name: 'simplebedrockmodel-2.6.0-forge-mc1.20.1', version: '2.6.0', ext: 'jar')
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'cnpccar.refmap.json'
+    config 'mixins.cnpccar.json'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:-processing'
+}
+
+jar {
+    manifest.attributes('MixinConfigs': 'mixins.cnpccar.json',
+        'Implementation-Title': 'CNPC Car', 'Implementation-Version': project.version,
+        'Implementation-Vendor': 'XiaoBiniaoX')
+    from('LICENSE')
+    finalizedBy 'reobfJar'
+}
+
+tasks.register('contractCheck', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'bin.cnpccar.ContractChecks'
+    jvmArgs '-ea'
+}
+check.dependsOn contractCheck

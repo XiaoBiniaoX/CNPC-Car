@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "bin.cnpccar.mixin",
+  "plugin": "bin.cnpccar.mixin.CarMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "cnpccar.refmap.json",
+  "mixins": ["NpcDataMixin", "NpcMovingPathMixin", "PortableMixin", "eternal.EternalAmmoMixin", "eternal.EternalThrowerMixin", "eternal.EternalAutoWeaponMixin", "eternal.EternalEnergyMixin", "eternal.EternalPlaneEnergyMixin", "superb.SuperbQueueMixin", "superb.SuperbAmmoMixin", "superb.SuperbGunMixin", "superb.SuperbVehicleGunMixin", "superb.SuperbReloadMixin", "superb.SuperbMouseMixin", "superb.SuperbEnergyMixin", "superb.SuperbPassengerMixin", "superb.SuperbCombatMixin", "superb.SuperbGunTargetMixin"],
+  "client": ["client.GunCarValueMixin", "superb.SuperbNpcRenderMixin"],
+  "injectors": {"defaultRequire": 1}
+}
