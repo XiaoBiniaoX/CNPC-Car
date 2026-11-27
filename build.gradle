@@ -1,0 +1,128 @@
+buildscript {
+    repositories {
+        maven { url = 'https://files.minecraftforge.net/maven' }
+        maven { url = 'https://repo.spongepowered.org/maven' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+// Only edit below this line, the above code adds and enables the necessary things for Forge to be setup.
+apply plugin: 'org.spongepowered.mixin'
+apply plugin: 'eclipse'
+
+version = mod_version
+group = mod_group
+archivesBaseName = mod_id
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8' // Need this here so eclipse task generates correctly.
+
+minecraft {
+    mappings channel: mappings_channel, version: mappings_version
+    // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+            property 'forge.logging.console.level', 'debug'
+            property 'fml.coreMods.load', 'bin.cnpccar.EarlyMixinLoader'
+        }
+
+        server {
+            property 'forge.logging.markers', 'SCAN,REGISTRIES,REGISTRYDUMP'
+            property 'forge.logging.console.level', 'debug'
+            workingDirectory project.file('run-server')
+            property 'fml.coreMods.load', 'bin.cnpccar.EarlyMixinLoader'
+        }
+    }
+}
+
+repositories {
+    flatDir { dirs 'libs' }
+    maven { url = 'https://repo.spongepowered.org/maven' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    compileOnly files('libs/!mixinbooter-10.7.jar')
+    runtimeOnly files('libs/!mixinbooter-10.7.jar')
+    ['local:customnpcs:1.12.2', 'local:cnpcplus:4.1.0',
+     'local:npcpathfindinglegacy:2.0.6', 'local:cnpcgun:1.2.5hotfix'].each {
+        compile fg.deobf(it)
+    }
+    ['local:flansmod:5.10.0', 'local:mcheli-ce:1.5.1',
+     'local:modularui:3.1.6', 'local:elegant-networking:3.16'].each {
+        compileOnly fg.deobf(it)
+        runtimeOnly fg.deobf(it)
+    }
+    compileOnly('org.spongepowered:mixin:0.8.3-SNAPSHOT') {
+        exclude module: 'guava'
+        exclude module: 'commons-io'
+        exclude module: 'gson'
+    }
+    annotationProcessor 'org.spongepowered:mixin:0.8.3-SNAPSHOT'
+    annotationProcessor 'org.ow2.asm:asm-debug-all:5.2'
+    annotationProcessor 'com.google.guava:guava:21.0'
+    annotationProcessor 'com.google.code.gson:gson:2.8.0'
+}
+
+tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
+
+// Retain the user's template sources on disk, but never ship its example mod.
+sourceSets.main.java.exclude 'com/yourname/modid/**'
+sourceSets.main.resources.exclude 'mixins.example.json', 'refmap.example.json', 'assets/example/**'
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', minecraft_version
+
+    from(sourceSets.main.resources.srcDirs) {
+        include 'mcmod.info'
+
+        expand 'mod_id': mod_id, 'mod_name': mod_name, 'version': project.version,
+                'mcversion': minecraft_version, 'mod_description': mod_description,
+                'mod_author': mod_author
+    }
+
+    from(sourceSets.main.resources.srcDirs) {
+        exclude 'mcmod.info', 'mixins.example.json', 'refmap.example.json', 'assets/example/**'
+    }
+}
+
+sourceSets {
+    main {
+        refMap = mod_mixin_refmap.replace('${mod_id}', mod_id)
+    }
+}
+
+// MixinBooter registers early vanilla hooks and late optional-mod hooks.
+mixin {}
+
+jar {
+    from('LICENSE')
+    manifest.attributes(
+            'ForceLoadAsMod': 'true',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'FMLCorePlugin': 'bin.cnpccar.EarlyMixinLoader'
+    )
+}
+
+jar.finalizedBy('reobfJar')
+
+test.enabled = false
+
+task contractChecks(type: JavaExec, dependsOn: testClasses) {
+    classpath = sourceSets.test.runtimeClasspath
+    main = 'bin.cnpccar.ContractChecks'
+    enableAssertions = true
+    workingDir projectDir
+}
+check.dependsOn contractChecks

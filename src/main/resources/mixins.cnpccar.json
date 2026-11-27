@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "package": "bin.cnpccar.mixin",
+  "plugin": "bin.cnpccar.CompatMixinPlugin",
+  "refmap": "refmap.cnpccar.json",
+  "mixins": [
+    "NpcDataMixin",
+    "NpcMovingPathMixin",
+    "PortableMixin",
+    "flan.MixinDriveable",
+    "flan.MixinDriveableControlPacket",
+    "flan.MixinFiredShot",
+    "flan.MixinAAGun",
+    "flan.MixinMecha",
+    "flan.MixinMG",
+    "flan.MixinSeat",
+    "flan.MixinVehicleSync",
+    "flan.MixinShotHandler",
+    "mcheli.MixinAircraft",
+    "mcheli.MixinFlightControl",
+    "mcheli.MixinWeaponSet",
+    "mcheli.MixinWeaponEmission",
+    "mcheli.MixinCAS"
+  ],
+  "client": ["client.GunCarValueMixin", "client.VehicleScrollAccess", "client.MCHInterpolationMixin"],
+  "server": [],
+  "injectors": { "defaultRequire": 1 }
+}

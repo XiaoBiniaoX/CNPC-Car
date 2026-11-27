@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "package": "bin.cnpccar.mixin",
+  "refmap": "refmap.cnpccar.json",
+  "mixins": [],
+  "client": [],
+  "server": []
+}
